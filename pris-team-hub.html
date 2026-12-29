@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PRIS ศูนย์งานการตลาด</title>
+<meta name="claude:search" content="กระดานงานร่วมของทีมการตลาดแบรนด์ PRIS สำหรับติดตามคอนเทนต์ งานตัดต่อ การติดต่ออินฟลูเอนเซอร์และนายหน้า และยอดขายไลฟ์สด มีสรุปงานเสร็จและค้างแยกตามสินค้า">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f5f8;--card:#fff;--ink:#271a2e;--mut:#6f6276;--line:#ddd5e1;--brand:#7a2259;--on:#fff;--ok:#1d7a4f;--bad:#b3293d;--wait:#8a5a00;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#19121d;--card:#241b29;--ink:#f1eaf3;--mut:#b3a5b9;--line:#3d3144;--brand:#e58cbf;--on:#2a0c1e;--ok:#6fd3a2;--bad:#ff8c9c;--wait:#e8b755}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#19121d;--card:#241b29;--ink:#f1eaf3;--mut:#b3a5b9;--line:#3d3144;--brand:#e58cbf;--on:#2a0c1e;--ok:#6fd3a2;--bad:#ff8c9c;--wait:#e8b755}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans Thai',sans-serif}
+header,main{padding:12px 16px}h1{margin:0;font-size:28px;color:var(--brand)}h2{font-size:17px}
+nav,.bar,.scroll{display:flex;gap:8px;overflow-x:auto}.bar{flex-wrap:wrap;margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer;white-space:nowrap}button.on,button.go{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.scroll{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+a{color:var(--brand)}.ok{color:var(--ok)}.bad{color:var(--bad)}.wait{color:var(--wait)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(560px,94vw);max-height:90%}
+label{display:block;margin-bottom:8px}fieldset{display:flex;gap:8px;border:1px solid var(--line);margin:0 0 8px}fieldset label{flex:1;min-width:0}label input,label select,label textarea{display:block;width:100%}
+.late td{background:color-mix(in srgb,var(--bad) 15%,transparent)}.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;flex:1;min-width:140px}.stat b{display:block;font-size:24px}.chart svg{display:block;width:100%;min-width:640px}
+.app{display:flex;min-height:100vh}.content{flex:1;min-width:0}
+#nav{flex-direction:column;flex:0 0 200px;background:#000;padding:16px 10px;position:sticky;top:0;height:100vh;overflow-y:auto}
+#nav button{background:transparent;color:#fff;border-color:transparent;text-align:left;white-space:normal}#nav button.on{background:#fff;color:#000}
+@media(max-width:700px){#nav{flex-basis:108px;font-size:13px;padding:8px 4px}}
+.barrow{display:grid;grid-template-columns:minmax(90px,150px) 1fr 90px;gap:8px;align-items:center;margin:4px 0}.track{position:relative;height:14px;background:var(--line);border-radius:7px;overflow:hidden}.track i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--brand) 35%,transparent)}.track i.fill{background:var(--brand)}
+fieldset.clip{display:grid;grid-template-columns:1fr 1fr}td .bar{margin:0;flex-wrap:nowrap}
+#msg{color:var(--wait)}
+</style></head><body>
+<div class="app"><nav id="nav" aria-label="เมนู"></nav><div class="content"><header><h1>PRIS ศูนย์งานการตลาด</h1><div id="msg" role="status">กำลังโหลดข้อมูล…</div><div class="bar"><button id="prev" aria-label="เดือนก่อน">‹</button><input id="month" type="month" aria-label="เดือน"><button id="next" aria-label="เดือนถัดไป">›</button><button id="theme"></button></div></header>
+<main id="main"></main>
+</div></div>
+<dialog id="dlg"></dialog>
+<script>
+const products=['PRIS 4 Balance Plus 7 Days', 'PRIS 4 Balance Plus 30 Days', 'PRIS 4 Balance Plus 30 Days + PRIS Green Plus', 'PRIS 4 Daily', 'PRIS Asta Q10 Daily Plus', 'PRIS Multi Vitamin Complex Plus', 'PRIS L-Theanine Gaba', 'RPSI Alpha Magnesium Complex', 'PRIS Green Plus', 'PRIS Apple Cider Plus S', 'PRIS Apple Cider Bio S', 'PRIS Postbio', 'PRIS Fiber Veggy', 'PRIS Fiber Lemon S', 'PRIS Plants Protein Cocoa', 'PRIS Plants Protein Cookie & Cream', 'PRIS Protein Vitamin Strawberry', 'PRIS Protein Vitamin Fruity Milk'];
+const topics=['Painpoint', 'Review', 'Promotion', 'Campaign', 'Vlog', 'Viral', 'ให้ความรู้', 'Q&A', 'How To', 'สรรพคุณ/สารสกัด', 'Event'];
+const work=[['month','เดือนงาน','month'],['owner','ผู้รับผิดชอบ'],['title','หัวข้อ',['',...topics]],['product','สินค้า',['',...products]],['link','ลิ้งค์แนบไฟล์งาน','url'],['check','ตรวจงาน',['รอตรวจ','ผ่าน','ไม่ผ่าน','แก้ไข']],['due','วันกำหนดส่ง','date'],['post','วันที่ลงคลิป','date'],['gencode','gencode tiktok'],['adDate','วันที่ยิง Ads','date'],['ad','ยิงแอด',['ยังไม่ยิง','ผ่าน','โดนละเมิด']],['note','หมายเหตุ','area']];
+const contact=[['owner','ผู้รับผิดชอบ'],['name','ชื่ออินฟูล'],['type','ประเภท'],['follow','follow','number'],['budget','budget (บาท)','number'],['engage','ยอด Engage โดยเฉลี่ย','number'],['tier','tier',['','Nano','Micro','Mid','Macro','Mega']],['fb','facebook'],['ig','ig'],['tt','tiktok'],['line','line'],['phone','เบอร์โทร','tel'],['email','Email','email'],['status','ติดต่อ',['ยังไม่ติดต่อ','ติดต่อแล้ว']],['note','หมายเหตุ','area']];
+const people=['ไอซ์','หมิว','มัช','แพรวา'],channels=['pris4official','pris4cahnnel','มัมมี๊เตยเจ้าของแบรนด์pris','เสี่ยโจบางแสน'],slots=[['am','เช้า'],['noon','กลางวัน'],['pm','กลางคืน']];
+const tiers={Nano:'1,000–9,999',Micro:'10,000–49,999',Mid:'50,000–99,999',Macro:'100,000–999,999',Mega:'1,000,000 ขึ้นไป'};
+const tierOf=n=>n>=1e6?'Mega':n>=1e5?'Macro':n>=5e4?'Mid':n>=1e4?'Micro':n>=1e3?'Nano':'';
+const tierText=t=>tiers[t]?t+' ('+tiers[t]+')':t||'ไม่ระบุ';
+const monthOf=r=>r.month||(r.date||r.post||'').slice(0,7)||'2026-12';
+const withTiktok=o=>work.flatMap(f=>f[0]==='title'?[f,['tiktok','ช่อง TikTok ที่ลงงาน',['',...o]]]:[f]);
+const brandWork=withTiktok(['Pris 4 Offical','Pris 4 Channel','Pris Balance Studio','Pris Balance Store','Pris Bio Official','Pris Live Channel']);
+const personalWork=withTiktok(['มัมมี๊เตย เจ้าของแบรนด์ Pris','เมื่อไหร่ลูกจะรักมี๊เตย','มี๊เตยพริส','เสี่ยโจบางแสน','น้องคีรินไม่ใช่คิรินคับป๋ม']);
+const withOwner=(list,o)=>list.map(f=>f[0]==='owner'?['owner','ผู้รับผิดชอบ',o]:f);
+const today=new Date().toLocaleDateString('sv'),late=r=>!!r.due&&r.due<today&&r.check!=='ผ่าน';
+let status='',view='hire';
+const split={video:['โกย','ธี'],personal:['พลอย','เมย์']},editors=split.video,cutWork=work.map(f=>f[0]==='owner'?['owner','ผู้รับผิดชอบ',editors]:f);
+let editor='';
+const teams=[['exec','ภาพรวมผู้บริหาร',[]],['brand','คอนเทนต์ Brand',withOwner(brandWork,['เพลงพิณ'])],['personal','คอนเทนต์ Personal',withOwner(personalWork,['พลอย','เมย์'])],['influ','จ้างอินฟูล',withOwner(contact,['ออย'])],['broker','จ้างนายหน้า',withOwner(contact,['แบม'])],['video','ตัดต่อวิดีโอ',cutWork],['photo','ตัดต่อรูปภาพ',withOwner(cutWork,['ตัง'])],['live','ไลฟ์สด',[]]];
+const $=s=>document.querySelector(s),dlg=$('#dlg');
+let rows=[],db=null,ready=false,tab='exec',q='',person=0,month=new Date().toLocaleDateString('sv').slice(0,7);
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e}
+const num=v=>Number(v)||0,fmt=v=>num(v).toLocaleString('th-TH');
+const color=v=>['ผ่าน','ติดต่อแล้ว'].includes(v)?'ok':['ไม่ผ่าน','โดนละเมิด'].includes(v)?'bad':['แก้ไข','รอตรวจ','ยังไม่ติดต่อ'].includes(v)?'wait':'';
+function table(head,body){return el('div',{className:'scroll'},el('table',{},el('tr',{},...head.map(h=>el('th',{textContent:h}))),...body))}
+const tr=cells=>el('tr',{},...cells.map(c=>el('td',{},c)));
+function summary(list){
+  const m={};list.forEach(r=>{const p=(r.product||'').trim()||'ไม่ระบุสินค้า';m[p]??=[0,0];m[p][r.check==='ผ่าน'?0:1]++});
+  return table(['สินค้า','เสร็จแล้ว (ชิ้น)','ยังไม่เสร็จ (ชิ้น)','รวม'],Object.entries(m).map(([p,[d,n]])=>tr([p,el('b',{className:'ok',textContent:d}),el('b',{className:'wait',textContent:n}),d+n])));
+}
+const val=(d,c,k)=>num(d?.[c+'_'+k]);
+const byChannel=(list,c)=>list.reduce((a,d)=>a+slots.reduce((x,[k])=>x+val(d,c,k),0),0);
+const bySlot=(list,k)=>list.reduce((a,d)=>a+channels.reduce((x,_,c)=>x+val(d,c,k),0),0);
+const all=list=>channels.reduce((a,_,c)=>a+byChannel(list,c),0);
+const bold=v=>el('b',{textContent:v});
+function renderLive(){
+  const main=$('#main');main.dataset.tab='live';
+  const docs=rows.filter(r=>r.team==='liveday'&&r.date.startsWith(month));
+  const of=p=>docs.filter(d=>d.owner===people[p]),mine=of(person);
+  const head=['คนไลฟ์',...channels,'รวม (บาท)'];
+  const over=people.map((n,p)=>tr([n,...channels.map((_,c)=>fmt(byChannel(of(p),c))),bold(fmt(all(of(p))))]));
+  over.push(tr([bold('รวมทุกคน'),...channels.map((_,c)=>bold(fmt(byChannel(docs,c)))),bold(fmt(all(docs)))]));
+  const [y,m]=month.split('-').map(Number),days=[];
+  for(let i=1;i<=new Date(y,m,0).getDate();i++){
+    const date=month+'-'+String(i).padStart(2,'0'),d=mine.find(x=>x.date===date),one=d?[d]:[];
+    days.push(tr([i,...channels.map((_,c)=>d?fmt(byChannel(one,c)):''),...slots.map(([k])=>d?fmt(bySlot(one,k)):''),d?bold(fmt(all(one))):'',d?.note||'',el('button',{textContent:d?'แก้ไข':'กรอกยอด',disabled:!ready,onclick:()=>editDay(date,d)})]));
+  }
+  days.push(tr([bold('รวม'),...channels.map((_,c)=>bold(fmt(byChannel(mine,c)))),...slots.map(([k])=>bold(fmt(bySlot(mine,k)))),bold(fmt(all(mine))),'','']));
+  const old=rows.filter(r=>r.team==='live'&&monthOf(r)===month);
+  main.replaceChildren(el('h2',{textContent:'สรุปยอดขายประจำเดือน'}),table(head,over),el('h2',{textContent:'กราฟยอดขายรายวันของแต่ละคน'}),chart(docs),
+    el('h2',{textContent:'ตารางยอดขายของ'+people[person]}),
+    el('div',{className:'bar'},...people.map((n,p)=>el('button',{textContent:n,className:p===person?'on':'',onclick:()=>{person=p;render()}}))),
+    table(['วันที่',...channels,...slots.map(x=>x[1]),'รวม','หมายเหตุ',''],days),
+    ...(old.length?[el('h2',{textContent:'รายการที่บันทึกแบบเดิม (ยังไม่รวมในยอด)'}),table(['คนไลฟ์','วันที่','ช่อง','เช้า','กลางวัน','กลางคืน','หมายเหตุ'],old.map(r=>tr(['owner','date','channel','am','noon','pm','note'].map(k=>r[k]||''))))]:[]));
+}
+function editDay(date,d){
+  const p=person,inputs={},err=el('p',{className:'bad'});
+  const sets=channels.map((n,c)=>el('fieldset',{},el('legend',{textContent:n}),...slots.map(([k,t])=>{
+    const i=inputs[c+'_'+k]=el('input',{type:'number',min:0,step:'any',value:d?.[c+'_'+k]??''});return el('label',{},t,i)})));
+  const note=el('textarea',{rows:2,value:d?.note||''});
+  const save=el('button',{className:'go',textContent:'บันทึก'});
+  dlg.replaceChildren(el('form',{onsubmit:async e=>{
+    e.preventDefault();save.disabled=true;
+    const id='L_'+date+'_'+p,data={team:'liveday',owner:people[p],date,note:note.value.trim()};
+    for(const k in inputs)data[k]=inputs[k].value;
+    try{if(db)await db.doc('items/'+id).set(data);else rows=[...rows.filter(x=>x.id!==id),{...data,id}];dlg.close();render()}
+    catch(x){save.disabled=false;err.textContent='บันทึกไม่สำเร็จ ตรวจสอบสิทธิ์การแก้ไขหรือลองอีกครั้ง'}
+  }},el('h2',{textContent:people[p]+' วันที่ '+date}),...sets,el('label',{},'หมายเหตุ',note),err,
+    el('div',{className:'bar'},save,el('button',{type:'button',textContent:'ยกเลิก',onclick:()=>dlg.close()}))));
+  dlg.showModal();
+}
+function renderExec(){
+  const main=$('#main');main.dataset.tab='exec';
+  const hs=rows.filter(r=>r.team==='hire'),mh=hs.filter(h=>h.date.startsWith(month)&&h.status!=='คุยอยู่');
+  const now=rows.filter(r=>r.team!=='liveday'&&monthOf(r)===month),docs=rows.filter(r=>r.team==='liveday'&&r.date.startsWith(month));
+  const sets=['brand','personal','video','photo'].map(id=>[teams.find(t=>t[0]===id)[1],now.filter(r=>r.team===id)]);
+  const work=sets.flatMap(x=>x[1]),done=l=>l.filter(r=>r.check==='ผ่าน').length,bad=l=>l.filter(r=>r.ad==='โดนละเมิด').length;
+  const stat=(t,v,c)=>el('div',{className:'stat'},el('span',{textContent:t}),el('b',{className:c||'',textContent:v}));
+  main.replaceChildren(el('h2',{textContent:ready?'ภาพรวมประจำเดือน':'กำลังโหลด…'}),
+    el('div',{className:'bar'},stat('งานเสร็จ',done(work),'ok'),stat('งานค้าง',work.length-done(work),'wait'),stat('เลยกำหนด',work.filter(late).length,'bad'),stat('แอดโดนละเมิด',bad(work),'bad'),stat('ยอดขายไลฟ์ (บาท)',fmt(all(docs))),...[['influ','อินฟูล'],['broker','นายหน้า']].flatMap(([id,n])=>[stat('ยอดขาย'+n+' (บาท)',fmt(sumBy(hs.filter(h=>h.side===id),h=>sold(h,month)))),stat('ต้นทุนจ้าง'+n+' (บาท)',fmt(sumBy(mh.filter(h=>h.side===id),cost)))])),
+    el('h2',{textContent:'จำนวนงานตามหัวข้อ (4 ทีม)'}),topicBars(work),
+    el('h2',{textContent:'งานแยกตามทีม'}),table(['ทีม','เสร็จ','ค้าง','เลยกำหนด','แอดโดนละเมิด'],sets.map(([n,l])=>tr([n,done(l),l.length-done(l),l.filter(late).length,bad(l)]))),
+    el('h2',{textContent:'แนวโน้มยอดขายไลฟ์รายวัน'}),chart(docs),
+    el('h2',{textContent:'ยอดขายไลฟ์แยกตามคน'}),table(['คนไลฟ์','ยอดขาย (บาท)'],people.map(n=>tr([n,fmt(all(docs.filter(d=>d.owner===n)))]))));
+}
+function chart(docs){
+  const svg=(tag,a,text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);if(text!=null)e.textContent=text;return e};
+  const [y,m]=month.split('-').map(Number),n=new Date(y,m,0).getDate();
+  const colors=['#e0447c','#2f86d6','#2e9e5b','#e08a00'];
+  const series=people.map(p=>{const pts=[];for(let i=1;i<=n;i++){const l=docs.filter(d=>d.owner===p&&d.date===month+'-'+String(i).padStart(2,'0'));if(l.length)pts.push([i,all(l)])}return pts});
+  const top=Math.max(1000,...series.flat().map(p=>p[1]))*1.1,X=i=>80+(i-1)*(660/(n-1)),Y=v=>240-v/top*220;
+  const g=svg('svg',{viewBox:'0 0 760 280',role:'img','aria-label':'กราฟยอดขายรายวัน'});
+  const line=(x1,y1,x2,y2,c)=>g.append(svg('line',{x1,y1,x2,y2,stroke:c,'stroke-dasharray':'4 4'}));
+  const text=(x,y,t,anchor)=>g.append(svg('text',{x,y,'text-anchor':anchor,'font-size':11,fill:'var(--mut)'},t));
+  for(let k=0;k<=4;k++){const v=top*k/4;line(80,Y(v),740,Y(v),'var(--line)');text(72,Y(v)+4,fmt(Math.round(v)),'end')}
+  for(let i=1;i<=n;i++)text(X(i),258,i,'middle');
+  text(410,276,'วันที่','middle');text(72,10,'บาท','end');
+  series.forEach((pts,p)=>{const c=colors[p];
+    g.append(svg('polyline',{points:pts.map(([i,v])=>X(i)+','+Y(v)).join(' '),fill:'none',stroke:c,'stroke-width':2}));
+    pts.forEach(([i,v])=>{g.append(svg('line',{x1:X(i),y1:Y(v),x2:X(i),y2:240,stroke:c,'stroke-dasharray':'2 4',opacity:.5}));const d=svg('circle',{cx:X(i),cy:Y(v),r:4,fill:c});d.append(svg('title',{},people[p]+' วันที่ '+i+': '+fmt(v)+' บาท'));g.append(d)});
+  });
+  const legend=el('div',{className:'bar'},...people.map((name,p)=>{const dot=el('b',{textContent:'● '});dot.style.color=colors[p];return el('span',{},dot,name)}));
+  return el('div',{},legend,el('div',{className:'scroll chart'},g,docs.length?null:el('p',{textContent:'เดือนนี้ยังไม่มียอดขาย'})));
+}
+function topicBars(list){
+  const other=list.filter(r=>!topics.includes(r.title));
+  const data=topics.map(t=>[t,list.filter(r=>r.title===t)]);
+  if(other.length)data.push(['อื่น ๆ / ไม่ระบุ',other]);
+  const max=Math.max(1,...data.map(d=>d[1].length));
+  return el('div',{className:'bars'},...data.map(([t,l])=>{
+    const d=l.filter(r=>r.check==='ผ่าน').length,track=el('div',{className:'track'});
+    const all=el('i',{}),ok=el('i',{className:'fill'});all.style.width=l.length/max*100+'%';ok.style.width=d/max*100+'%';track.append(all,ok);
+    return el('div',{className:'barrow'},el('span',{textContent:t}),track,el('span',{textContent:'เสร็จ '+d+' / '+l.length}));
+  }));
+}
+const statuses=['คุยอยู่','ตกลงแล้ว','ส่งสินค้า','รอคลิป','ลงครบ','จ่ายเงินแล้ว'];
+const sumBy=(l,fn)=>l.reduce((a,x)=>a+fn(x),0);
+const clipSold=(c,m)=>sumBy(Object.entries(c.sales||{}).filter(([k])=>!m||k===m),([,v])=>num(v.s));
+const sold=(h,m)=>sumBy(h.clips||[],c=>clipSold(c,m));
+const cost=h=>num(h.fee)+num(h.productCost)+num(h.adCost)+num(h.rate)/100*sold(h);
+const posted=h=>(h.clips||[]).filter(c=>c.link||c.date).length;
+const times=(a,b)=>b?(a/b).toFixed(1)+' เท่า':'-';
+const viewBar=()=>el('div',{className:'bar'},...[['hire','การจ้างและยอดขาย'],['list','รายชื่อ']].map(([v,t])=>el('button',{textContent:t,className:v===view?'on':'',onclick:()=>{view=v;$('#main').dataset.tab='';render()}})));
+async function put(id,data){
+  if(db)await db.doc('items/'+id).set(data);else rows=[...rows.filter(x=>x.id!==id),{...data,id}];
+  dlg.close();render();
+}
+function formBox(title,parts,onSave,onDelete){
+  const err=el('p',{className:'bad'}),save=el('button',{className:'go',textContent:'บันทึก'});let sure=false;
+  const del=onDelete?el('button',{type:'button',textContent:'ลบ',onclick:async()=>{if(!sure){sure=true;del.textContent='กดอีกครั้งเพื่อลบ';return}try{await onDelete();dlg.close();render()}catch(e){err.textContent='ลบไม่สำเร็จ ตรวจสอบสิทธิ์ของคุณ'}}}):null;
+  dlg.replaceChildren(el('form',{onsubmit:async e=>{e.preventDefault();save.disabled=true;try{await onSave()}catch(x){save.disabled=false;err.textContent='บันทึกไม่สำเร็จ ตรวจสอบสิทธิ์หรือลองอีกครั้ง'}}},
+    el('h2',{textContent:title}),...parts,err,el('div',{className:'bar'},save,el('button',{type:'button',textContent:'ยกเลิก',onclick:()=>dlg.close()}),del)));
+  dlg.showModal();
+}
+function field(inputs,key,text,type,value,opts){
+  const i=inputs[key]=opts?el('select',{},...opts.map(o=>el('option',{value:o[0],textContent:o[1]}))):el(type==='area'?'textarea':'input',type==='area'?{rows:2}:{type});
+  if(type==='number'){i.min=0;i.step='any'}
+  if(value!=null)i.value=value;
+  return el('label',{},text,i);
+}
+function editHire(h){
+  const side=tab,people2=rows.filter(r=>r.team===side),i={},same=a=>a.map(x=>[x,x]);
+  const names=people2.map(p=>[p.id,p.name||'ไม่มีชื่อ']);
+  if(h&&!people2.some(p=>p.id===h.personId))names.push([h.personId,h.name]);
+  const parts=[field(i,'personId','ชื่อ (เลือกจากรายชื่อ)','',h?.personId,names),field(i,'date','วันที่ตกลง','date',h?.date||(today.startsWith(month)?today:month+'-01')),
+    field(i,'product','สินค้าที่จ้าง','',h?.product,[['','ไม่ระบุ'],...same(products)]),field(i,'status','สถานะ','',h?.status,same(statuses)),
+    field(i,'type','รูปแบบจ้าง','',h?.type,same(['ค่าตัว','ค่าคอมมิชชัน','ค่าตัว + คอมมิชชัน'])),field(i,'fee','ค่าตัว (บาท)','number',h?.fee),field(i,'rate','ค่าคอมมิชชัน (%)','number',h?.rate),
+    field(i,'productCost','ค่าสินค้าที่ส่งให้ (บาท)','number',h?.productCost),field(i,'adCost','ค่ายิงแอด (บาท)','number',h?.adCost),field(i,'count','จำนวนคลิปที่ตกลง','number',h?.count??1),
+    field(i,'due','กำหนดส่ง','date',h?.due),field(i,'terms','เงื่อนไข เช่น สิทธิ์นำคลิปไปยิงแอด','area',h?.terms)];
+  i.date.required=i.personId.required=true;i.count.min=1;i.count.max=50;i.count.step=1;i.count.required=true;
+  if(!names.length)parts.unshift(el('p',{className:'bad',textContent:'ยังไม่มีรายชื่อ กรุณาเพิ่มในแท็บ “รายชื่อ” ก่อน'}));
+  const id=h?h.id:'H_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  formBox(h?'แก้ไขการจ้าง':'บันทึกการจ้าง',parts,async()=>{
+    const old=rows.find(r=>r.id===id)?.clips||[],person2=people2.find(p=>p.id===i.personId.value);
+    let n=num(i.count.value);old.forEach((c,x)=>{if(c.link||c.date||c.gencode||clipSold(c))n=Math.max(n,x+1)});
+    const data={team:'hire',side,owner:side==='influ'?'ออย':'แบม',name:person2?.name||h?.name||'',tier:person2?.tier||h?.tier||''};
+    for(const k in i)data[k]=i[k].value;
+    data.count=n;data.clips=Array.from({length:n},(_,x)=>old[x]||{});
+    await put(id,data);
+  },h?async()=>{if(db)await db.doc('items/'+id).delete();else rows=rows.filter(r=>r.id!==id)}:null);
+}
+function editClips(h){
+  const m=month,forms=(h.clips||[]).map((c,x)=>{
+    const i={},v=c.sales?.[m]||{};
+    const box=el('fieldset',{className:'clip'},el('legend',{textContent:'คลิป '+(x+1)+' (ยอดขายสะสม '+fmt(clipSold(c))+')'}),
+      field(i,'link','ลิงก์คลิป','url',c.link),field(i,'date','วันที่ลง','date',c.date),field(i,'gencode','gencode','text',c.gencode),
+      field(i,'v','ยอดวิวเดือน '+m,'number',v.v),field(i,'o','ออเดอร์เดือน '+m,'number',v.o),field(i,'s','ยอดขายเดือน '+m+' (บาท)','number',v.s));
+    return [i,box];
+  });
+  formBox(h.name+' '+forms.length+' คลิป',forms.map(x=>x[1]),async()=>{
+    const cur=rows.find(r=>r.id===h.id)||h,{id,...data}=cur;
+    data.clips=forms.map(([i],x)=>{const c=cur.clips[x]||{};return {link:i.link.value.trim(),date:i.date.value,gencode:i.gencode.value.trim(),sales:{...c.sales,[m]:{v:i.v.value,o:i.o.value,s:i.s.value}}}});
+    await put(h.id,data);
+  });
+}
+function renderHires(){
+  const main=$('#main');main.dataset.tab='hire';
+  const hs=rows.filter(r=>r.team==='hire'&&r.side===tab&&r.date.slice(0,7)<=month).sort((a,b)=>b.date.localeCompare(a.date));
+  const mh=hs.filter(h=>h.date.startsWith(month)&&h.status!=='คุยอยู่'),total=sumBy(mh,cost),got=sumBy(mh,h=>sold(h));
+  const stat=(t,v)=>el('div',{className:'stat'},el('span',{textContent:t}),el('b',{textContent:v}));
+  const link=c=>String(c.link||'').startsWith('https://')?el('a',{href:c.link,target:'_blank',rel:'noopener',textContent:'เปิดคลิป'}):'-';
+  const list=hs.map(h=>{const row=tr([h.date,h.name,h.product||'-',h.type,h.status,posted(h)+'/'+h.count,fmt(cost(h)),fmt(sold(h,month)),fmt(sold(h)),times(sold(h),cost(h)),
+    el('div',{className:'bar'},el('button',{textContent:'คลิปและยอดขาย',onclick:()=>editClips(h)}),el('button',{textContent:'แก้ไข',onclick:()=>editHire(h)}))]);
+    if(h.due&&h.due<today&&posted(h)<h.count)row.className='late';return row});
+  const rank=(title,label,key)=>{const g={};hs.forEach(h=>{const k=key(h)||'ไม่ระบุ';g[k]=(g[k]||0)+sold(h,month)});
+    return [el('h2',{textContent:title}),table([label,'ยอดขายเดือนนี้ (บาท)'],Object.entries(g).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>tr([k,fmt(v)])))]};
+  const clips=hs.flatMap(h=>(h.clips||[]).map((c,x)=>[h,c,x,clipSold(c,month)])).filter(x=>x[3]).sort((a,b)=>b[3]-a[3]);
+  main.replaceChildren(el('h2',{textContent:teams.find(t=>t[0]===tab)[1]}),viewBar(),
+    el('div',{className:'bar'},el('button',{className:'go',textContent:'บันทึกการจ้าง',disabled:!ready,onclick:()=>editHire()})),
+    el('div',{className:'bar'},stat('ยอดขายที่บันทึกเดือนนี้',fmt(sumBy(hs,h=>sold(h,month)))),stat('ต้นทุนการจ้างเดือนนี้',fmt(total)),stat('ยอดขายสะสมต่อต้นทุน (จ้างเดือนนี้)',times(got,total)),stat('คลิปลงแล้ว (จ้างเดือนนี้)',sumBy(mh,posted)+'/'+sumBy(mh,h=>num(h.count)))),
+    el('h2',{textContent:'รายการจ้าง'}),list.length?table(['วันที่','ชื่อ','สินค้า','รูปแบบ','สถานะ','คลิป','ต้นทุน','ขายเดือนนี้','ขายสะสม','ต่อต้นทุน',''],list):el('p',{textContent:'ยังไม่มีการจ้าง'}),
+    ...rank('อันดับคนขายดี','ชื่อ',h=>h.name),
+    el('h2',{textContent:'อันดับคลิปขายดี'}),table(['ชื่อ','คลิปที่','ลิงก์','ยอดขายเดือนนี้ (บาท)'],clips.map(([h,c,x,v])=>tr([h.name,x+1,link(c),fmt(v)]))),
+    ...rank('ยอดขายตามสินค้า','สินค้า',h=>h.product),...rank('ยอดขายตาม tier','tier',h=>h.tier));
+}
+function tierTable(list){
+  return table(['tier','ช่วงผู้ติดตาม','จำนวนคน','follow เฉลี่ย'],Object.keys(tiers).map(t=>{
+    const g=list.filter(r=>r.tier===t),f=g.filter(r=>r.follow);
+    return tr([t,tiers[t],g.length,f.length?fmt(Math.round(f.reduce((a,r)=>a+num(r.follow),0)/f.length)):'-']);
+  }));
+}
+function cell(r,[k,,t]){
+  const v=r[k]??'';
+  if(k==='link'&&String(v).startsWith('https://'))return el('a',{href:v,target:'_blank',rel:'noopener',textContent:'เปิดไฟล์'});
+  if(k==='tier')return v?tierText(v):'';
+  if(t==='number')return v===''?'':fmt(v);
+  return el('span',{className:color(v),textContent:v});
+}
+function render(){
+  $('#nav').replaceChildren(...teams.map(([id,name])=>el('button',{textContent:name,className:id===tab?'on':'',onclick:()=>{tab=id;q='';status='';$('#find')&&($('#find').value='');render()}})));
+  if(tab==='exec')return renderExec();
+  if(tab==='live')return renderLive();
+  const hiring=tab==='influ'||tab==='broker';
+  if(hiring&&view==='hire')return renderHires();
+  const [,name,fields]=teams.find(t=>t[0]===tab);
+  let list=rows.filter(r=>r.team===tab&&(tab==='influ'||tab==='broker'||monthOf(r)===month)),pick=null;
+  const cols=fields[0][0]==='month'?fields.slice(1):fields,isWork=fields.some(f=>f[0]==='product'),names0=split[tab],isCut=!!names0;
+  if(isCut){
+    const other=r=>!names0.includes(r.owner),names=list.some(other)?[...names0,'อื่น ๆ']:names0;
+    if(!names.includes(editor))editor=names0[0];
+    pick=el('div',{className:'bar'},...names.map(n=>el('button',{textContent:n,className:n===editor?'on':'',onclick:()=>{editor=n;render()}})));
+    list=list.filter(r=>editor==='อื่น ๆ'?other(r):r.owner===editor);
+  }
+  const main=$('#main');
+  if(main.dataset.tab!==tab){
+    main.dataset.tab=tab;
+    const bar=el('div',{className:'bar'},hiring?viewBar():null,el('button',{className:'go',textContent:'เพิ่มรายการ',onclick:()=>edit()}),
+      el('input',{id:'find',type:'search',placeholder:'ค้นหาชื่อ หัวข้อ สินค้า',oninput:e=>{q=e.target.value;render()}}));
+    main.replaceChildren(el('h2',{textContent:name}),bar,el('div',{id:'out'}));
+  }
+  const shown=list.filter(r=>fields.map(f=>r[f[0]]).join(' ').toLowerCase().includes(q.toLowerCase())&&(!isWork||!status||(status==='เลยกำหนด'?late(r):(r.check||'รอตรวจ')===status)));
+  const head=[...cols.map(f=>f[1]),''];
+  const body=shown.map(r=>{const row=tr([...cols.map(f=>cell(r,f)),el('button',{textContent:'แก้ไข',onclick:()=>edit(r)})]);if(isWork&&late(r))row.className='late';return row});
+  const out=[shown.length?table(head,body):el('p',{textContent:ready&&list.length?'ไม่พบรายการตามตัวกรอง':ready?'เดือนนี้ยังไม่มีรายการ กด “เพิ่มรายการ” เพื่อเริ่มต้น':'กำลังโหลด…'})];
+  if(isWork)out.unshift(el('div',{className:'bar'},...['','รอตรวจ','แก้ไข','ไม่ผ่าน','ผ่าน','เลยกำหนด'].map(v=>el('button',{textContent:v||'ทุกสถานะ',className:v===status?'on':'',onclick:()=>{status=v;render()}}))));
+  if(isWork&&list.length)out.unshift(el('h2',{textContent:'จำนวนงานตามหัวข้อ'}),topicBars(list),el('h2',{textContent:'สรุปตามสินค้า'}),summary(list),el('h2',{textContent:'รายการงาน'}));
+  if(tab==='influ'||tab==='broker')out.unshift(el('h2',{textContent:'ระดับ tier ตามจำนวนผู้ติดตาม'}),tierTable(list),el('h2',{textContent:'รายชื่อ'}));
+  if(pick)out.unshift(pick);
+  $('#out').replaceChildren(...out);
+}
+function edit(r){
+  const fields=teams.find(t=>t[0]===tab)[2],team=tab,inputs={};
+  const labels=fields.map(([k,text,t])=>{
+    let i;
+    if(Array.isArray(t))i=el('select',{},...(r&&r[k]&&!t.includes(r[k])?[...t,r[k]]:t).map(o=>el('option',{value:o,textContent:k==='tier'?tierText(o):o||'ไม่ระบุ'})));
+    else if(t==='area')i=el('textarea',{rows:3});
+    else i=el('input',{type:t||'text'});
+    if(t==='number'){i.min=0;i.step='any'}
+    if(k==='owner'||k==='month')i.required=true;
+    if(r)i.value=r[k]??'';
+    if(k==='month')i.value=r?monthOf(r):month;
+    if(!r&&k==='owner'&&split[team]?.includes(editor))i.value=editor;
+    inputs[k]=i;return el('label',{},text,i);
+  });
+  if(inputs.follow)inputs.follow.oninput=()=>inputs.tier.value=tierOf(num(inputs.follow.value));
+  const err=el('p',{className:'bad'});
+  const save=el('button',{className:'go',textContent:'บันทึก'});
+  let sure=false;
+  const del=r?el('button',{type:'button',textContent:'ลบ',onclick:async()=>{
+    if(!sure){sure=true;del.textContent='กดอีกครั้งเพื่อลบ';return}
+    try{if(db)await db.doc('items/'+r.id).delete();else rows=rows.filter(x=>x.id!==r.id);dlg.close();render()}catch(e){err.textContent='ลบไม่สำเร็จ ตรวจสอบสิทธิ์การแก้ไขของคุณ'}
+  }}):null;
+  const form=el('form',{onsubmit:async e=>{
+    e.preventDefault();save.disabled=true;
+    const data={team};fields.forEach(([k])=>data[k]=inputs[k].value.trim());
+    const id=r?r.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    try{
+      if(db)await db.doc('items/'+id).set(data);else rows=[...rows.filter(x=>x.id!==id),{...data,id}];
+      dlg.close();render();
+    }catch(x){save.disabled=false;err.textContent='บันทึกไม่สำเร็จ ตรวจสอบสิทธิ์การแก้ไขหรือลองอีกครั้ง'}
+  }},...labels,err,el('div',{className:'bar'},save,el('button',{type:'button',textContent:'ยกเลิก',onclick:()=>dlg.close()}),del));
+  dlg.replaceChildren(form);dlg.showModal();
+}
+const root=document.documentElement,mi=$('#month');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const label=()=>$('#theme').textContent=isDark()?'โหมดสว่าง':'โหมดมืด';
+try{const t=localStorage.getItem('theme');if(t)root.dataset.theme=t}catch(e){}
+$('#theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';label();try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}};
+const go=v=>{month=v;mi.value=v;render()};
+const step=n=>{const [y,m]=month.split('-').map(Number);go(new Date(y,m-1+n,15).toLocaleDateString('sv').slice(0,7))};
+mi.value=month;mi.onchange=()=>mi.value&&go(mi.value);
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+label();render();
+(async()=>{
+  db=window.claude?await window.claude.use('db'):null;
+  if(!db){ready=true;$('#msg').textContent='โหมดทดลอง: ข้อมูลจะหายเมื่อปิดหน้านี้';render();return}
+  db.collection('items').onSnapshot(s=>{ready=true;rows=s.docs.map(d=>({...d.data(),id:d.id}));$('#msg').textContent='';render()},
+    ()=>{$('#msg').textContent='โหลดข้อมูลไม่สำเร็จ กรุณาเปิดหน้านี้ใหม่'});
+})();
+</script></body></html>
